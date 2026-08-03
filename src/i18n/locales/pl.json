@@ -1,0 +1,42 @@
+{
+  "header": {
+    "title": "Tłumacz AI",
+    "subtitle": "Lokalne AI"
+  },
+  "models": {
+    "title": "Zarządzanie Modelami",
+    "description": "Zarządzaj pobranymi modelami w przeglądarce do użytku offline.",
+    "installed": "Zainstalowane",
+    "no_models": "Brak lokalnych modeli.",
+    "download_new": "Pobierz Nowy",
+    "download_button": "Pobierz Pakiet (Dwukierunkowy)",
+    "already_downloaded": "Już dostępny",
+    "note": "* Pobieranie automatycznie obejmuje parę odwrotną.",
+    "delete": "Usuń model"
+  },
+  "translator": {
+    "input_placeholder": "Wpisz coś tutaj...",
+    "output_placeholder": "Tłumaczenie pojawi się tutaj...",
+    "copy": "Kopiuj",
+    "copied": "Skopiowano",
+    "status_downloading": "Pobieranie lokalnego modelu...",
+    "status_translating": "Tłumaczenie lokalne...",
+    "error": "Błąd tłumaczenia. Spróbuj innej pary.",
+    "characters": "znaki"
+  },
+  "languages": {
+    "en": "Angielski",
+    "es": "Hiszpański",
+    "fr": "Francuski",
+    "de": "Niemiecki",
+    "it": "Włoski",
+    "nl": "Holenderski",
+    "ru": "Rosyjski",
+    "zh": "Chiński",
+    "ja": "Japoński",
+    "ko": "Koreański",
+    "ar": "Arabski",
+    "pl": "Polski",
+    "hi": "Hindi"
+  }
+}

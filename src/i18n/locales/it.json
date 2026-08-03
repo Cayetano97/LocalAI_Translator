@@ -1,0 +1,42 @@
+{
+  "header": {
+    "title": "Traduttore IA",
+    "subtitle": "IA Locale"
+  },
+  "models": {
+    "title": "Gestione Modelli",
+    "description": "Gestisci i modelli scaricati nel tuo browser per l'uso offline.",
+    "installed": "Installati",
+    "no_models": "Nessun modello locale.",
+    "download_new": "Scarica nuovo",
+    "download_button": "Scarica pacchetto (bilaterale)",
+    "already_downloaded": "Già disponibile",
+    "note": "* Il download include automaticamente la coppia inversa.",
+    "delete": "Elimina modello"
+  },
+  "translator": {
+    "input_placeholder": "Scrivi qualcosa qui...",
+    "output_placeholder": "La traduzione apparirà qui...",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "status_downloading": "Download del modello locale...",
+    "status_translating": "Traduzione locale...",
+    "error": "Errore di traduzione. Prova un'altra coppia.",
+    "characters": "caratteri"
+  },
+  "languages": {
+    "en": "Inglese",
+    "es": "Spagnolo",
+    "fr": "Francese",
+    "de": "Tedesco",
+    "it": "Italiano",
+    "nl": "Olandese",
+    "ru": "Russo",
+    "zh": "Cinese",
+    "ja": "Giapponese",
+    "ko": "Coreano",
+    "ar": "Arabo",
+    "pl": "Polacco",
+    "hi": "Hindi"
+  }
+}

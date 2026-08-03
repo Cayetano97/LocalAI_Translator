@@ -1,0 +1,42 @@
+{
+  "header": {
+    "title": "AI Translator",
+    "subtitle": "Local AI"
+  },
+  "models": {
+    "title": "Model Management",
+    "description": "Manage downloaded models in your browser for offline use.",
+    "installed": "Installed",
+    "no_models": "No local models.",
+    "download_new": "Download New",
+    "download_button": "Download Package (Bilateral)",
+    "already_downloaded": "Already Available",
+    "note": "* Download automatically includes the reverse pair.",
+    "delete": "Delete model"
+  },
+  "translator": {
+    "input_placeholder": "Type something here…",
+    "output_placeholder": "Translation will appear here…",
+    "copy": "Copy",
+    "copied": "Copied",
+    "status_downloading": "Downloading local model…",
+    "status_translating": "Translating locally…",
+    "error": "Translation error. Try another pair.",
+    "characters": "chars"
+  },
+  "languages": {
+    "en": "English",
+    "es": "Spanish",
+    "fr": "French",
+    "de": "German",
+    "it": "Italian",
+    "nl": "Dutch",
+    "ru": "Russian",
+    "zh": "Chinese",
+    "ja": "Japanese",
+    "ko": "Korean",
+    "ar": "Arabic",
+    "pl": "Polish",
+    "hi": "Hindi"
+  }
+}

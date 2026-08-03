@@ -1,0 +1,42 @@
+{
+  "header": {
+    "title": "AI 翻译",
+    "subtitle": "本地 AI"
+  },
+  "models": {
+    "title": "模型管理",
+    "description": "管理浏览器中下载的模型，以便离线使用。",
+    "installed": "已安装",
+    "no_models": "没有本地模型。",
+    "download_new": "下载新模型",
+    "download_button": "下载数据包 (双向)",
+    "already_downloaded": "已下载",
+    "note": "* 下载将自动包含对应的反向语言对。",
+    "delete": "删除模型"
+  },
+  "translator": {
+    "input_placeholder": "在此输入内容...",
+    "output_placeholder": "翻译内容将在此处显示...",
+    "copy": "复制",
+    "copied": "已复制",
+    "status_downloading": "正在下载本地模型...",
+    "status_translating": "正在本地翻译...",
+    "error": "翻译错误。请尝试其他语言对。",
+    "characters": "字符"
+  },
+  "languages": {
+    "en": "英语",
+    "es": "西班牙语",
+    "fr": "法语",
+    "de": "德语",
+    "it": "意大利语",
+    "nl": "荷兰语",
+    "ru": "俄语",
+    "zh": "中文",
+    "ja": "日语",
+    "ko": "韩语",
+    "ar": "阿拉伯语",
+    "pl": "波兰语",
+    "hi": "印地语"
+  }
+}

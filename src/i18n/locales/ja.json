@@ -1,0 +1,42 @@
+{
+  "header": {
+    "title": "AI 翻訳",
+    "subtitle": "ローカル AI"
+  },
+  "models": {
+    "title": "モデル管理",
+    "description": "オフラインで使用するためにブラウザにダウンロードされたモデルを管理します。",
+    "installed": "インストール済み",
+    "no_models": "ローカルモデルはありません。",
+    "download_new": "新しくダウンロード",
+    "download_button": "パッケージをダウンロード (双方向)",
+    "already_downloaded": "利用可能",
+    "note": "* ダウンロードには自動的に逆のペアが含まれます。",
+    "delete": "モデルを削除"
+  },
+  "translator": {
+    "input_placeholder": "ここに入力してください...",
+    "output_placeholder": "翻訳結果がここに表示されます...",
+    "copy": "コピー",
+    "copied": "コピー済み",
+    "status_downloading": "ローカルモデルをダウンロード中...",
+    "status_translating": "ローカルで翻訳中...",
+    "error": "翻訳エラー。別のペアを試してください。",
+    "characters": "文字"
+  },
+  "languages": {
+    "en": "英語",
+    "es": "スペイン語",
+    "fr": "フランス語",
+    "de": "ドイツ語",
+    "it": "イタリア語",
+    "nl": "オランダ語",
+    "ru": "ロシア語",
+    "zh": "中国語",
+    "ja": "日本語",
+    "ko": "韓国語",
+    "ar": "アラビア語",
+    "pl": "ポーランド語",
+    "hi": "ヒンディー語"
+  }
+}

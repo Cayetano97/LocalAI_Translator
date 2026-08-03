@@ -1,0 +1,304 @@
+@import "tailwindcss";
+
+@theme {
+    --color-background: hsl(222 25% 10%);
+    --color-foreground: hsl(222 10% 96%);
+
+    --color-card: hsl(222 20% 12%);
+    --color-card-foreground: hsl(222 10% 96%);
+
+    --color-popover: hsl(222 20% 12%);
+    --color-popover-foreground: hsl(222 10% 96%);
+
+    --color-primary: hsl(222 85% 65%);
+    --color-primary-foreground: hsl(222 25% 10%);
+
+    --color-secondary: hsl(222 15% 18%);
+    --color-secondary-foreground: hsl(222 10% 96%);
+
+    --color-muted: hsl(222 10% 20%);
+    --color-muted-foreground: hsl(222 10% 65%);
+
+    --color-accent: hsl(222 30% 25%);
+    --color-accent-foreground: hsl(222 10% 96%);
+
+    --color-destructive: hsl(0 84% 60%);
+    --color-destructive-foreground: hsl(222 10% 96%);
+
+    --color-border: hsl(222 15% 20%);
+    --color-input: hsl(222 15% 20%);
+    --color-ring: hsl(222 85% 65%);
+
+    --radius: 0.5rem;
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: 0.75rem;
+    --radius-xl: calc(var(--radius-lg) + 4px);
+
+    --color-sidebar-background: hsl(222 25% 8%);
+    --color-sidebar-foreground: hsl(222 10% 96%);
+    --color-sidebar-primary: hsl(222 85% 65%);
+    --color-sidebar-primary-foreground: hsl(0 0% 100%);
+    --color-sidebar-accent: hsl(222 20% 15%);
+    --color-sidebar-accent-foreground: hsl(222 10% 96%);
+    --color-sidebar-border: hsl(222 20% 15%);
+    --color-sidebar-ring: hsl(222 85% 65%);
+
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+
+    body {
+        @apply bg-background text-foreground antialiased;
+        background-image:
+            radial-gradient(
+                at 0% 0%,
+                hsla(222, 85%, 65%, 0.15) 0px,
+                transparent 50%
+            ),
+            radial-gradient(
+                at 100% 0%,
+                hsla(222, 85%, 65%, 0.1) 0px,
+                transparent 50%
+            );
+        background-attachment: fixed;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        overscroll-behavior-y: none;
+    }
+}
+
+@layer components {
+    .glass {
+        @apply bg-card/60 backdrop-blur-xl border border-white/10 shadow-2xl;
+    }
+}
+
+/* Sheet / Dialog */
+.sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0, 0, 0, 0.8);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+}
+.sheet-backdrop.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.sheet-content {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    z-index: 51;
+    width: 100%;
+    max-width: 28rem;
+    background: var(--color-background);
+    border-left: 1px solid var(--color-border);
+    padding: 1.5rem;
+    padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sheet-content.visible {
+    transform: translateX(0);
+}
+
+/* Prevent body scroll when sheet is open */
+html.sheet-open,
+body.sheet-open {
+    overflow: hidden;
+}
+
+@media (max-width: 480px) {
+    .sheet-content {
+        max-width: 100%;
+        padding: 1rem;
+        padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+        padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* Select styling */
+select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.5rem center;
+    background-size: 10px;
+    padding-right: 1.5rem;
+}
+
+@media (max-width: 480px) {
+    select {
+        background-position: right 0.3rem center;
+        padding-right: 1.2rem;
+    }
+}
+
+/* Spinner */
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+.animate-spin {
+    animation: spin 1s linear infinite;
+}
+
+/* Pulse */
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+.animate-pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Fade in */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+    animation: fadeIn 0.7s ease-out forwards;
+}
+
+/* Slide in from bottom */
+@keyframes slideInFromBottom {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-in {
+    animation: slideInFromBottom 0.7s ease-out forwards;
+}
+
+/* Fade in fast */
+@keyframes fadeInFast {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+.animate-fade-in-fast {
+    animation: fadeInFast 0.3s ease-out forwards;
+}
+
+/* Rotate 180 */
+@keyframes rotate180 {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(180deg); }
+}
+.animate-rotate-180 {
+    animation: rotate180 0.5s ease forwards;
+}
+
+/* Responsive: small screens */
+@media (max-width: 380px) {
+    select {
+        font-size: 11px !important;
+        padding-left: 0.5rem !important;
+        padding-right: 1rem !important;
+    }
+    .sheet-content {
+        padding: 0.75rem !important;
+    }
+}
+
+/* Touch-friendly: prevent zoom on focus for iOS */
+@media (hover: none) and (pointer: coarse) {
+    textarea,
+    select,
+    button {
+        font-size: 16px !important;
+    }
+    #settings-btn,
+    #close-dialog,
+    #clear-btn,
+    #copy-btn,
+    #swap-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+/* Use dynamic viewport height so mobile URL bars don't cause overflow */
+@supports (min-height: 100dvh) {
+    .min-h-screen {
+        min-height: 100dvh;
+    }
+}
+
+/* Safe area support for notched phones */
+@supports (padding: env(safe-area-inset-bottom)) {
+    .app-root {
+        padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+        padding-left: calc(0.75rem + env(safe-area-inset-left, 0px));
+        padding-right: calc(0.75rem + env(safe-area-inset-right, 0px));
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+    .min-h-screen {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+
+@media (min-width: 640px) {
+    .app-root {
+        padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+        padding-left: calc(1rem + env(safe-area-inset-left, 0px));
+        padding-right: calc(1rem + env(safe-area-inset-right, 0px));
+    }
+}
+
+@media (min-width: 768px) {
+    .app-root {
+        padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));
+        padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
+        padding-right: calc(1.5rem + env(safe-area-inset-right, 0px));
+    }
+}
+
+/* Landscape / short viewport: keep editor panels usable without huge scroll */
+@media (max-height: 520px) {
+    #input-textarea,
+    #output-textarea {
+        min-height: 45vh;
+    }
+}
+
+/* Right-to-left (Arabic UI): flip the select chevron */
+[dir="rtl"] select {
+    background-position: left 0.5rem center;
+    padding-right: 0.75rem;
+    padding-left: 1.5rem;
+}
+
+@media (max-width: 380px) {
+    [dir="rtl"] select,
+    select {
+        background-position: left 0.3rem center;
+        padding-left: 1rem !important;
+    }
+}
+
+/* Ensure select text truncates inside the download grid tracks */
+.sheet-content select {
+    min-width: 0;
+}
+
+/* Very narrow phones: stack the download pair so labels don't clip */
+@media (max-width: 360px) {
+    .dl-pair-grid {
+        grid-template-columns: 1fr;
+    }
+    .dl-pair-swap {
+        display: none;
+    }
+}
