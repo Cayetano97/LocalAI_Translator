@@ -2,6 +2,7 @@ import { pipeline, env } from "@huggingface/transformers";
 import { getModelName } from "./languages";
 import { parseCachedModel } from "./cacheKey";
 import { translateChunkedText } from "./chunking";
+import { getPipeline, setPipeline } from "./pipelineCache";
 
 env.allowLocalModels = false;
 
@@ -151,10 +152,10 @@ self.onmessage = async (event: MessageEvent) => {
     const modelName = getModelName(from, to);
 
     try {
-      if (!pipelineCache.has(cacheKey)) {
+      if (!getPipeline(pipelineCache, cacheKey)) {
         self.postMessage({ type: "status", status: "loading", id });
         const translator = await loadPipeline(MODEL_PIPELINE, modelName, id);
-        pipelineCache.set(cacheKey, translator);
+        setPipeline(pipelineCache, cacheKey, translator);
       }
       self.postMessage({ type: "status", status: "ready", id });
     } catch (error: unknown) {
@@ -172,13 +173,13 @@ self.onmessage = async (event: MessageEvent) => {
     const cacheKey = `${from}-${to}`;
 
     try {
-      let translator = pipelineCache.get(cacheKey);
+      let translator = getPipeline(pipelineCache, cacheKey);
 
       if (!translator) {
         self.postMessage({ type: "status", status: "loading", id });
         const modelName = getModelName(from, to);
         translator = await loadPipeline(MODEL_PIPELINE, modelName, id);
-        pipelineCache.set(cacheKey, translator);
+        setPipeline(pipelineCache, cacheKey, translator);
       }
 
       self.postMessage({ type: "status", status: "translating", id });

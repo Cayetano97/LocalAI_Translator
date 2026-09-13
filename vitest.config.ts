@@ -18,6 +18,7 @@ export default defineConfig({
         "src/lib/cacheKey.ts",
         "src/lib/chunking.ts",
         "src/lib/downloadProgress.ts",
+        "src/lib/pipelineCache.ts",
         "src/lib/languages.ts",
       ],
     },
