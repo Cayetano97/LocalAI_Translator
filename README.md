@@ -15,7 +15,7 @@
   <a href="https://tailwindcss.com"><img src="https://img.shields.io/badge/Tailwind-4.3-%2338BDF8?logo=tailwindcss&logoColor=white" alt="Tailwind CSS Version" /></a>
 </p>
 
-> **⚠️ Under active development.** Work in progress — expect breaking changes between commits.
+> **Under active development.** Work in progress — expect breaking changes between commits.
 
 ## Overview
 
@@ -23,35 +23,112 @@
 
 Selecting a language pair (e.g., Spanish → English) auto-downloads **both directions** (Spanish → English and English → Spanish), so you can translate instantly both ways. Unsupported combinations are hidden instead of failing.
 
-## Key Features
+## Quickstart
 
-- **🔒 100% Private**: Everything runs locally. No servers.
-- **🖥️ WebGPU + WASM**: WebGPU when available, WASM fallback for compatibility.
+Requirements: Node.js 20+ and npm.
 
-## Tech Stack
+```bash
+npm install
+npm run dev      # start the dev server (http://localhost:8080)
+npm run build    # production build into dist/
+npm run preview  # serve the production build locally
+```
 
-| Category | Tech |
-| --- | --- |
-| ⚙️ &nbsp;ML Engine | Transformers.js 4.2 |
-| 📦 &nbsp;Bundler | Vite 8.2 |
-| 🧠 &nbsp;Language | TypeScript 6.0 |
-| 🎨 &nbsp;Styling | Tailwind CSS 4.3 |
-| 🖥️ &nbsp;Runtime | Browser · WebGPU / WASM |
+## Usage
+
+1. Pick a source and target language. Only pairs with an on-device model are offered.
+2. Type in the left panel. Translation is debounced (~400 ms) and appears on the right.
+3. Open **Settings** (gear icon) to see downloaded models or download a new pair.
+   Downloading a pair fetches **both directions**, so swapping languages afterwards is instant.
+4. Use the copy button to copy the translation to the clipboard.
+
+### Offline cache footprint
+
+Downloaded models live in the browser **Cache Storage** (`transformers-cache`) plus
+in-memory pipelines. Expect roughly 100–500 MB per language pair. Use the Settings
+dialog to delete a pair and reclaim space.
+
+### Known limitation: very long input
+
+Input beyond the model's `max_length` (512 tokens) is currently truncated by the
+inference call. Sentence-aware chunking with per-chunk progress and a visible
+over-limit notice is planned (pure helpers already live in `src/lib/chunking.ts`).
+
+## Scripts
+
+| Script                 | What it does                              |
+| ---------------------- | ----------------------------------------- |
+| `npm run dev`          | Start the Vite dev server                 |
+| `npm run build`        | Production build into `dist/`             |
+| `npm run preview`      | Serve the production build locally        |
+| `npm run lint`         | ESLint over the repo                      |
+| `npm run typecheck`    | `tsc --noEmit` for app, config, and tests |
+| `npm run test`         | Vitest suite (`tests/`) with coverage     |
+| `npm run format`       | Rewrite files with Prettier               |
+| `npm run format:check` | Fail if any file needs Prettier           |
+
+All of `lint`, `typecheck`, `test`, and `build` must pass before opening a PR
+(see [CONTRIBUTING.md](./CONTRIBUTING.md)).
+
+## Deploy
+
+The app is a static Vite build deployed to Netlify (`netlify.toml`):
+
+```bash
+npm run build   # emits dist/
+```
+
+- `dist/` is published as-is.
+- To serve under a sub-path, set the `VITE_DEPLOY_BASE` env var before building
+  (defaults to `/`).
+
+## Troubleshooting
+
+| Symptom                          | Fix                                                                                                    |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| WebGPU unavailable / slow device | Automatic: the worker falls back WebGPU → WASM → defaults.                                             |
+| Model download stuck             | Check your connection, then retry from Settings.                                                       |
+| Quota / storage errors           | Delete unused pairs in Settings; clear `transformers-cache` in DevTools → Application → Cache Storage. |
+| Stale or wrong language pair     | The language menus only offer supported directions; re-pick the pair.                                  |
+| Translation empty after paste    | Input is normalized (control chars stripped); retry with plain text.                                   |
+
+## Privacy
+
+- Translation runs **entirely on-device** (WebGPU/WASM). Source text never leaves your browser.
+- The only network traffic is downloading open model weights from the Hugging Face hub
+  and the app's own static assets. No analytics, no telemetry, no accounts.
+- UI language preference is stored in `localStorage` only.
 
 ## Architecture
 
 ```
 src/
-├── main.ts            # Entry point
-├── state.ts           # State management + Web Worker communication
-├── ui.ts              # DOM rendering + event handling
-├── i18n.ts            # i18next setup with lazy-loaded locales
-├── index.css          # Tailwind CSS + design system
+├── main.ts                  # Entry point
+├── state.ts                 # State management + Web Worker communication
+├── ui.ts                    # DOM rendering + event handling
+├── i18n.ts                  # i18next setup with lazy-loaded locales
+├── index.css                # Tailwind CSS + design system
 ├── i18n/
-│   └── locales/       # Translation JSON files (en, es, fr, de, it, zh, ja, ru, pl, hi)
+│   └── locales/             # Translation JSON files (en, es, fr, de, it, zh, ja, ru, pl, hi)
 └── lib/
-    └── translation-worker.ts   # Web Worker for ML inference
+    ├── translation-worker.ts  # Web Worker for ML inference
+    ├── languages.ts           # Language matrix, model ids, pair fallback
+    ├── normalize.ts           # Input normalization (pure, tested)
+    ├── cacheKey.ts            # Cache-URL → language pair parsing (pure, tested)
+    ├── chunking.ts            # Sentence-aware chunk helpers (pure, tested)
+    └── downloadProgress.ts    # Dual-download progress helpers (pure, tested)
+
+tests/
+├── languages.test.ts        # 13-language matrix, alias, fallback
+├── normalize.test.ts        # NFC, control-char stripping, whitespace
+├── cacheKey.test.ts         # Cache regex parse/reject, alias
+└── worker-logic.test.ts     # Sentence split, cap notice, dual percent, stale ids
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for branches, commits, quality gates,
+and JSDoc conventions.
 
 <p align="center">
   Made with ❤️
