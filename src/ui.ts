@@ -360,8 +360,7 @@ function renderStatus(): void {
       const reverse = `${state.targetLang.toUpperCase()} → ${state.sourceLang.toUpperCase()}`;
       const bars: string[] = [];
       if (pairId !== null) bars.push(downloadBar(forward, downloads.percents[pairId] ?? 0));
-      if (reverseId !== null)
-        bars.push(downloadBar(reverse, downloads.percents[reverseId] ?? 0));
+      if (reverseId !== null) bars.push(downloadBar(reverse, downloads.percents[reverseId] ?? 0));
       main = `<div class="w-full space-y-2 animate-fade-in-fast">${bars.join("")}</div>`;
     } else {
       main = `

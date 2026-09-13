@@ -131,10 +131,16 @@ describe("translateChunkedText", () => {
   it("caps over-long input with a visible notice and translates the head", async () => {
     const text = Array.from({ length: 25 }, (_, i) => `Sentence ${i} fits.`).join("\n");
     const translated: string[] = [];
-    const result = await translateChunkedText(text, async (chunk) => {
-      translated.push(chunk);
-      return chunk;
-    }, {}, 30, MAX_CHUNKS);
+    const result = await translateChunkedText(
+      text,
+      async (chunk) => {
+        translated.push(chunk);
+        return chunk;
+      },
+      {},
+      30,
+      MAX_CHUNKS,
+    );
     expect(translated).toHaveLength(MAX_CHUNKS);
     expect(result.truncated).toBe(true);
     expect(result.notice).toBe(CHUNK_LIMIT_NOTICE);

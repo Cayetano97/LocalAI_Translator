@@ -38,9 +38,7 @@ function extractTranslationText(result: unknown): string {
     return (result as { translation_text: string }).translation_text;
   }
   if (Array.isArray(result)) {
-    return (result as Array<{ translation_text: string }>)
-      .map((r) => r.translation_text)
-      .join(" ");
+    return (result as Array<{ translation_text: string }>).map((r) => r.translation_text).join(" ");
   }
   return "";
 }

@@ -132,10 +132,7 @@ export function initWorker(): void {
         break;
       case "progress": {
         const downloads = state.downloads;
-        if (
-          typeof id === "number" &&
-          (id === downloads.pairId || id === downloads.reverseId)
-        ) {
+        if (typeof id === "number" && (id === downloads.pairId || id === downloads.reverseId)) {
           const next = updateDownloadProgress(downloads, id, Math.round(e.data.progress));
           if (next !== downloads) update({ downloads: next });
         } else {
