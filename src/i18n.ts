@@ -41,7 +41,9 @@ function getCachedLanguage(): string | null {
  */
 export async function initI18n(): Promise<void> {
   await preloadLanguage("en");
-  const navigatorLang = navigator.language.split("-")[0];
+  const navigatorLang = (
+    typeof navigator !== "undefined" && navigator.language ? navigator.language : "en"
+  ).split("-")[0];
   const cachedLang = getCachedLanguage();
 
   await preloadLanguage(navigatorLang);

@@ -13,9 +13,9 @@ import {
 import {
   TRANSLATION_LANGUAGES,
   UI_LANGUAGES,
-  SUPPORTED_DIRECTIONS,
   canTranslate,
   getModelName,
+  resolveValidPair,
   type LanguageInfo,
 } from "./lib/languages";
 
@@ -98,14 +98,9 @@ function targetOptions(source: string): LanguageInfo[] {
 // Keep the selected pair valid (e.g. after a swap that has no model), falling
 // back to a supported direction while preserving the source when possible.
 function ensureValidPair(): void {
-  if (canTranslate(state.sourceLang, state.targetLang)) return;
-  const targets = SUPPORTED_DIRECTIONS[state.sourceLang] ?? [];
-  if (targets.length > 0) {
-    state.targetLang = targets[0];
-    return;
-  }
-  state.sourceLang = "es";
-  state.targetLang = "en";
+  const [source, target] = resolveValidPair(state.sourceLang, state.targetLang);
+  state.sourceLang = source;
+  state.targetLang = target;
 }
 
 function buildUI(): void {
@@ -166,6 +161,7 @@ function buildUI(): void {
         <!-- Status -->
         <div class="flex flex-col md:flex-row items-center justify-between gap-3 sm:gap-4 px-1 sm:px-2">
           <div class="w-full min-h-[18px] sm:min-h-[20px]" id="status-bar" role="status" aria-live="polite"></div>
+          <div id="announcer" class="sr-only" aria-live="polite"></div>
         </div>
       </div>
     </div>
@@ -296,11 +292,79 @@ function renderDownloadButton(): void {
 
 // ── Status ──
 
-function renderStatus(): void {
-  const { status, progress, error } = state;
+/**
+ * Announces a message to screen readers via the polite live region.
+ *
+ * Used for feedback that has no visible status-bar home, such as a
+ * denied-clipboard fallback failure.
+ */
+function announce(message: string): void {
+  const announcer = document.getElementById("announcer");
+  if (!announcer) return;
+  announcer.textContent = "";
+  requestAnimationFrame(() => {
+    announcer.textContent = message;
+  });
+}
 
+/**
+ * Copies `text` to the clipboard, falling back to a hidden textarea plus
+ * `execCommand("copy")` when the Clipboard API is unavailable or denied.
+ *
+ * @param text - Text to copy.
+ * @returns True when the text was copied, false otherwise.
+ */
+async function copyTextWithFallback(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Clipboard API unavailable or permission denied — try the legacy path.
+  }
+  try {
+    const fallback = document.createElement("textarea");
+    fallback.value = text;
+    fallback.setAttribute("readonly", "");
+    fallback.style.position = "fixed";
+    fallback.style.opacity = "0";
+    document.body.appendChild(fallback);
+    fallback.select();
+    const ok = document.execCommand("copy");
+    fallback.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function downloadBar(label: string, percent: number): string {
+  return `
+    <div class="flex items-center justify-between text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/80">
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">${icons.loader} <span class="truncate">${esc(i18n.t("translator.status_downloading"))} ${esc(label)}</span></div>
+      <span class="shrink-0">${percent}%</span>
+    </div>
+    <div class="h-1 sm:h-1.5 bg-secondary/50 rounded-full overflow-hidden">
+      <div class="h-full bg-primary transition-all rounded-full" style="width:${percent}%"></div>
+    </div>`;
+}
+
+function renderStatus(): void {
+  const { status, progress, error, downloads, notice } = state;
+
+  let main = "";
   if (status === "loading") {
-    statusEl.innerHTML = `
+    const pairId = downloads.pairId;
+    const reverseId = downloads.reverseId;
+    if (pairId !== null || reverseId !== null) {
+      const forward = `${state.sourceLang.toUpperCase()} → ${state.targetLang.toUpperCase()}`;
+      const reverse = `${state.targetLang.toUpperCase()} → ${state.sourceLang.toUpperCase()}`;
+      const bars: string[] = [];
+      if (pairId !== null) bars.push(downloadBar(forward, downloads.percents[pairId] ?? 0));
+      if (reverseId !== null)
+        bars.push(downloadBar(reverse, downloads.percents[reverseId] ?? 0));
+      main = `<div class="w-full space-y-2 animate-fade-in-fast">${bars.join("")}</div>`;
+    } else {
+      main = `
       <div class="w-full space-y-1.5 animate-fade-in-fast">
         <div class="flex items-center justify-between text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/80">
           <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">${icons.loader} <span class="truncate">${esc(i18n.t("translator.status_downloading"))}</span></div>
@@ -310,27 +374,28 @@ function renderStatus(): void {
           <div class="h-full bg-primary transition-all rounded-full" style="width:${progress}%"></div>
         </div>
       </div>`;
-    return;
-  }
-
-  if (status === "translating") {
-    statusEl.innerHTML = `
+    }
+  } else if (status === "translating") {
+    main = `
       <div class="flex items-center gap-2 text-xs text-muted-foreground animate-pulse">
         ${icons.loader} <span>${esc(i18n.t("translator.status_translating"))}</span>
       </div>`;
-    return;
-  }
-
-  if (status === "error") {
-    statusEl.innerHTML = `
+  } else if (status === "error") {
+    main = `
       <div class="w-full space-y-1.5 animate-fade-in-fast">
         <p class="text-[11px] sm:text-xs text-destructive font-medium flex items-center gap-1.5">${icons.warning} ${esc(i18n.t("translator.error"))}</p>
         ${error ? `<p class="text-[10px] sm:text-[11px] text-destructive/80 break-all bg-destructive/10 p-2 rounded border border-destructive/20">${esc(error)}</p>` : ""}
       </div>`;
-    return;
   }
 
-  statusEl.innerHTML = "";
+  if (notice && (status === "translating" || status === "ready")) {
+    main += `
+      <div class="w-full animate-fade-in-fast">
+        <p class="text-[10px] sm:text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1.5 mt-1.5" aria-live="polite">${icons.warning} ${esc(notice)}</p>
+      </div>`;
+  }
+
+  statusEl.innerHTML = main;
 }
 
 // ── Update all text ──
@@ -421,9 +486,16 @@ function bindEvents(): void {
   // Copy
   copyBtn.addEventListener("click", async () => {
     if (!state.translation) return;
-    await navigator.clipboard.writeText(state.translation.trim());
-    document.getElementById("copy-icon")!.innerHTML = icons.check;
-    document.getElementById("copy-label")!.textContent = i18n.t("translator.copied");
+    const ok = await copyTextWithFallback(state.translation.trim());
+    const copyIconEl = document.getElementById("copy-icon")!;
+    const copyLabelEl = document.getElementById("copy-label")!;
+    if (ok) {
+      copyIconEl.innerHTML = icons.check;
+      copyLabelEl.textContent = i18n.t("translator.copied");
+    } else {
+      announce(i18n.t("translator.error"));
+      copyLabelEl.textContent = i18n.t("translator.copy");
+    }
     setTimeout(() => {
       document.getElementById("copy-icon")!.innerHTML = icons.copy;
       document.getElementById("copy-label")!.textContent = i18n.t("translator.copy");
@@ -452,11 +524,15 @@ function bindEvents(): void {
   });
 
   // Settings dialog
+  let lastFocusedElement: HTMLElement | null = null;
   settingsBtn.addEventListener("click", () => {
     checkCachedModels();
+    lastFocusedElement =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialogEl.hidden = false;
     document.documentElement.classList.add("sheet-open");
     document.body.classList.add("sheet-open");
+    document.getElementById("close-dialog")?.focus();
     requestAnimationFrame(() => {
       dialogEl.querySelector(".sheet-backdrop")?.classList.add("visible");
       dialogEl.querySelector(".sheet-content")?.classList.add("visible");
@@ -470,6 +546,7 @@ function bindEvents(): void {
       dialogEl.hidden = true;
       document.documentElement.classList.remove("sheet-open");
       document.body.classList.remove("sheet-open");
+      lastFocusedElement?.focus();
     }, 300);
   }
 

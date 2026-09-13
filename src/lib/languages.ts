@@ -62,7 +62,8 @@ export function canTranslate(from: string, to: string): boolean {
  *
  * Keeps a valid pair untouched, otherwise preserves the source language when
  * it supports any direction, and finally falls back to `"es"` → `"en"`.
- * Pure helper so the fallback rule is unit-testable; `ui.ts` adopts it in PR2.
+ * Pure helper so the fallback rule is unit-testable; adopted by `ui.ts`
+ * `ensureValidPair` (task 3.4).
  *
  * @param sourceLang - Requested source language code.
  * @param targetLang - Requested target language code.
