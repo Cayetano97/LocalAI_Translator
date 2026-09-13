@@ -1,3 +1,30 @@
 [build]
   command = "npm run build"
   publish = "dist"
+
+# B2: hashed Vite assets are content-addressed — safe to cache immutably.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+    X-Content-Type-Options = "nosniff"
+
+# B2: entry HTML must revalidate so deploys pick up new asset hashes
+# immediately; baseline clickjacking/MIME/referrer hardening included.
+# NOTE: no Content-Security-Policy yet — the worker/WASM/CDN allowlist needs
+# dedicated design (out of scope for this change).
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
