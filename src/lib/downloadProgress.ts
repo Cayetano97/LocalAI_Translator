@@ -1,9 +1,9 @@
 /**
  * Pure dual-download progress helpers.
  *
- * PR1 ships these as pure, tested helpers only. Wiring them into `state.ts`
- * (dual progress bars, id-guarded worker protocol) is PR2 work (task 3.1)
- * and MUST NOT happen here.
+ * Wired into `state.ts` (task 3.1): dual progress bars plus the `isKnown`
+ * id-guard on the worker protocol. Keep this module free of worker/DOM
+ * imports so it stays unit-testable under Vitest.
  */
 
 /** Per-model download percentages keyed by worker request id. */

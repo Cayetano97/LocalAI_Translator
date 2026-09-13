@@ -1,5 +1,12 @@
 export type TranslationStatus = "idle" | "loading" | "translating" | "ready" | "error";
 
+import {
+  createDownloadProgress,
+  isKnownId,
+  updateDownloadProgress,
+  type DownloadProgressState,
+} from "./lib/downloadProgress";
+
 export interface AppState {
   sourceText: string;
   sourceLang: string;
@@ -9,6 +16,10 @@ export interface AppState {
   progress: number;
   error: string | null;
   cachedModels: string[];
+  /** Dual-download progress for the forward/reverse model pair. */
+  downloads: DownloadProgressState;
+  /** Visible notice attached to the latest translation (e.g. chunk-limit). */
+  notice: string | null;
 }
 
 type EventName = "state-changed" | "models-changed";
@@ -35,6 +46,8 @@ export const state: AppState = {
   progress: 0,
   error: null,
   cachedModels: [],
+  downloads: createDownloadProgress(null, null),
+  notice: null,
 };
 
 function update(partial: Partial<AppState>): void {
@@ -50,8 +63,26 @@ let activeTranslationId: number | null = null;
 let isMounted = true;
 
 /**
+ * Reports whether `id` belongs to a live request: the active translation or
+ * either side of the dual model download.
+ *
+ * Stale worker messages (`status`/`progress`/`error`/`result`) whose id is
+ * not known MUST be ignored by the UI.
+ *
+ * @param id - Worker message id.
+ */
+export function isKnown(id: number): boolean {
+  return isKnownId(id, [activeTranslationId, state.downloads.pairId, state.downloads.reverseId]);
+}
+
+/**
  * Creates the translation Web Worker and wires its message protocol
  * (`status`/`progress`/`result`/`error`/`cached_models`) into app state.
+ *
+ * Inbound `status`/`progress`/`error`/`result` messages pass through
+ * {@link isKnown}; stale ids are dropped. `cached_models` is id-independent
+ * and always accepted. Download `progress` updates the matching side of the
+ * dual `downloads` state instead of the single translation bar.
  *
  * Posts an initial `check_cached` so the UI can mark downloaded pairs.
  */
@@ -63,10 +94,9 @@ export function initWorker(): void {
     const { type, id } = e.data;
 
     if (
-      id !== undefined &&
-      activeTranslationId !== null &&
-      id < activeTranslationId &&
-      type === "result"
+      typeof id === "number" &&
+      (type === "status" || type === "progress" || type === "error" || type === "result") &&
+      !isKnown(id)
     ) {
       return;
     }
@@ -76,24 +106,50 @@ export function initWorker(): void {
         if (e.data.status === "loading") {
           update({ status: "loading", progress: 0 });
         } else if (e.data.status === "translating") {
-          update({ status: "translating" });
+          update(
+            typeof e.data.notice === "string" && e.data.notice
+              ? { status: "translating", notice: e.data.notice }
+              : { status: "translating" },
+          );
         } else if (e.data.status === "ready") {
-          update({ status: "ready", error: null });
-          worker!.postMessage({ type: "check_cached", id: requestId });
+          let downloads = state.downloads;
+          if (typeof id === "number") {
+            const next = updateDownloadProgress(downloads, id, 100);
+            if (next !== downloads) {
+              downloads = next;
+              update({ downloads });
+            }
+          }
+          const pending = [downloads.pairId, downloads.reverseId].filter(
+            (known): known is number =>
+              typeof known === "number" && (downloads.percents[known] ?? 0) < 100,
+          );
+          if (pending.length === 0) {
+            update({ status: "ready", error: null });
+            worker!.postMessage({ type: "check_cached", id: requestId });
+          }
         }
         break;
-      case "progress":
-        update({ progress: Math.round(e.data.progress) });
+      case "progress": {
+        const downloads = state.downloads;
+        if (
+          typeof id === "number" &&
+          (id === downloads.pairId || id === downloads.reverseId)
+        ) {
+          const next = updateDownloadProgress(downloads, id, Math.round(e.data.progress));
+          if (next !== downloads) update({ downloads: next });
+        } else {
+          update({ progress: Math.round(e.data.progress) });
+        }
         break;
+      }
       case "result":
         if (id === activeTranslationId) {
           update({ translation: e.data.translation, status: "ready", error: null });
         }
         break;
       case "error":
-        if (id === activeTranslationId) {
-          update({ error: e.data.error, status: "error" });
-        }
+        update({ error: e.data.error, status: "error" });
         break;
       case "cached_models":
         state.cachedModels = e.data.models;
@@ -128,12 +184,13 @@ let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 export function requestTranslation(text: string, from: string, to: string): void {
   if (debounceTimer) clearTimeout(debounceTimer);
   if (!text.trim() || !worker) {
-    update({ translation: "", status: "idle" });
+    update({ translation: "", status: "idle", notice: null });
     return;
   }
   debounceTimer = setTimeout(() => {
     const id = ++requestId;
     activeTranslationId = id;
+    update({ notice: null });
     worker!.postMessage({ type: "translate", from, to, text, id });
   }, 400);
 }
@@ -141,9 +198,14 @@ export function requestTranslation(text: string, from: string, to: string): void
 export function downloadModel(from: string, to: string): void {
   if (!worker) return;
   const id = ++requestId;
-  update({ status: "loading", progress: 0, error: null });
-  worker.postMessage({ type: "download_model", from, to, id });
   const revId = ++requestId;
+  update({
+    status: "loading",
+    progress: 0,
+    error: null,
+    downloads: createDownloadProgress(id, revId),
+  });
+  worker.postMessage({ type: "download_model", from, to, id });
   worker.postMessage({ type: "download_model", from: to, to: from, id: revId });
 }
 
