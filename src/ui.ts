@@ -1,4 +1,5 @@
 import i18n from "./i18n";
+import { normalizeInputText } from "./lib/normalize";
 import { preloadLocale } from "./i18n";
 import {
   state,
@@ -35,27 +36,11 @@ const icons = {
 // ── Helpers ──
 
 function esc(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
-function normalizeInputText(input: string): string {
-  if (!input) return "";
-  let text = input.normalize("NFC");
-  text = text.replace(/\r\n?/g, "\n").replace(/[\u2028\u2029]/g, "\n");
-  text = text.replace(/[\p{Cf}\p{Cc}]/gu, (c) => (c === "\n" || c === "\t" ? c : ""));
-  text = text.replace(/[\u200B-\u200D\u2060\uFEFF]/g, "");
-  text = text.replace(/[\u00A0\u202F]/g, " ");
-  text = text
-    .split("\n")
-    .map((line) => {
-      if (!line) return line;
-      const m = line.match(/^[ \t]+/);
-      const leading = m ? m[0].replace(/\t/g, " ") : "";
-      const restStart = m ? m[0].length : 0;
-      return leading + line.slice(restStart).replace(/\t/g, " ").replace(/ {2,}/g, " ");
-    })
-    .join("\n");
-  return text;
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 // ── DOM References ──
@@ -87,9 +72,7 @@ function buildOptionsHtml(languages: LanguageInfo[]): string {
   const installed = languages.filter((l) =>
     state.cachedModels.some((m) => m.split("-").includes(l.code)),
   );
-  const notInstalled = languages.filter(
-    (l) => !installed.some((i) => i.code === l.code),
-  );
+  const notInstalled = languages.filter((l) => !installed.some((i) => i.code === l.code));
 
   let html = "";
   for (const l of installed) {
@@ -105,15 +88,11 @@ function buildOptionsHtml(languages: LanguageInfo[]): string {
 }
 
 function sourceOptions(target: string): LanguageInfo[] {
-  return TRANSLATION_LANGUAGES.filter(
-    (l) => l.code !== target && canTranslate(l.code, target),
-  );
+  return TRANSLATION_LANGUAGES.filter((l) => l.code !== target && canTranslate(l.code, target));
 }
 
 function targetOptions(source: string): LanguageInfo[] {
-  return TRANSLATION_LANGUAGES.filter(
-    (l) => l.code !== source && canTranslate(source, l.code),
-  );
+  return TRANSLATION_LANGUAGES.filter((l) => l.code !== source && canTranslate(source, l.code));
 }
 
 // Keep the selected pair valid (e.g. after a swap that has no model), falling
@@ -267,7 +246,8 @@ function renderSelects(): void {
 function renderLangSelect(): void {
   const current = i18n.language?.split("-")[0] || "en";
   langSelect.innerHTML = UI_LANGUAGES.map(
-    (l) => `<option value="${l.code}" ${l.code === current ? "selected" : ""}>${esc(l.label)}</option>`,
+    (l) =>
+      `<option value="${l.code}" ${l.code === current ? "selected" : ""}>${esc(l.label)}</option>`,
   ).join("");
 }
 
@@ -364,8 +344,12 @@ function updateText(): void {
   headerSubtitle.textContent = i18n.t("header.subtitle", { defaultValue: "Local AI" });
   inputTextarea.placeholder = i18n.t("translator.input_placeholder");
   outputTextarea.placeholder = i18n.t("translator.output_placeholder");
-  document.getElementById("char-label-in")!.textContent = i18n.t("translator.characters", { defaultValue: "chars" });
-  document.getElementById("char-label-out")!.textContent = i18n.t("translator.characters", { defaultValue: "chars" });
+  document.getElementById("char-label-in")!.textContent = i18n.t("translator.characters", {
+    defaultValue: "chars",
+  });
+  document.getElementById("char-label-out")!.textContent = i18n.t("translator.characters", {
+    defaultValue: "chars",
+  });
 
   const copyIcon = document.getElementById("copy-icon")!;
   const copyLabel = document.getElementById("copy-label")!;

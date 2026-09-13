@@ -57,6 +57,24 @@ export function canTranslate(from: string, to: string): boolean {
   return from !== to && (SUPPORTED_DIRECTIONS[from] ?? []).includes(to);
 }
 
+/**
+ * Resolves a (possibly unsupported) language pair to the nearest supported one.
+ *
+ * Keeps a valid pair untouched, otherwise preserves the source language when
+ * it supports any direction, and finally falls back to `"es"` → `"en"`.
+ * Pure helper so the fallback rule is unit-testable; `ui.ts` adopts it in PR2.
+ *
+ * @param sourceLang - Requested source language code.
+ * @param targetLang - Requested target language code.
+ * @returns The `[source, target]` pair the UI should use.
+ */
+export function resolveValidPair(sourceLang: string, targetLang: string): [string, string] {
+  if (canTranslate(sourceLang, targetLang)) return [sourceLang, targetLang];
+  const targets = SUPPORTED_DIRECTIONS[sourceLang] ?? [];
+  if (targets.length > 0) return [sourceLang, targets[0]];
+  return ["es", "en"];
+}
+
 // Some OPUS model ids use a 3-letter language token; map the app pair to the
 // real model id. English↔Japanese is the only special case.
 export function getModelName(from: string, to: string): string {

@@ -49,17 +49,25 @@ let requestId = 0;
 let activeTranslationId: number | null = null;
 let isMounted = true;
 
+/**
+ * Creates the translation Web Worker and wires its message protocol
+ * (`status`/`progress`/`result`/`error`/`cached_models`) into app state.
+ *
+ * Posts an initial `check_cached` so the UI can mark downloaded pairs.
+ */
 export function initWorker(): void {
-  worker = new Worker(
-    new URL("./lib/translation-worker.ts", import.meta.url),
-    { type: "module" },
-  );
+  worker = new Worker(new URL("./lib/translation-worker.ts", import.meta.url), { type: "module" });
 
   worker.onmessage = (e: MessageEvent) => {
     if (!isMounted) return;
     const { type, id } = e.data;
 
-    if (id !== undefined && activeTranslationId !== null && id < activeTranslationId && type === "result") {
+    if (
+      id !== undefined &&
+      activeTranslationId !== null &&
+      id < activeTranslationId &&
+      type === "result"
+    ) {
       return;
     }
 
@@ -107,6 +115,16 @@ export function terminateWorker(): void {
 
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
+/**
+ * Requests a debounced translation of `text` from `from` to `to`.
+ *
+ * Empty input clears the current translation instead of hitting the worker.
+ * Only the latest request id updates state; stale results are ignored.
+ *
+ * @param text - Source text to translate.
+ * @param from - Source language code.
+ * @param to - Target language code.
+ */
 export function requestTranslation(text: string, from: string, to: string): void {
   if (debounceTimer) clearTimeout(debounceTimer);
   if (!text.trim() || !worker) {
