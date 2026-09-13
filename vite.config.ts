@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import path from "path";
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig(() => ({
   base: process.env.VITE_DEPLOY_BASE ?? "/",
   server: {
     host: "::",

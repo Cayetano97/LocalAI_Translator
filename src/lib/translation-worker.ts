@@ -1,5 +1,6 @@
 import { pipeline, env } from "@huggingface/transformers";
-import { getModelName, normalizeCachedModel } from "./languages";
+import { getModelName } from "./languages";
+import { parseCachedModel } from "./cacheKey";
 
 env.allowLocalModels = false;
 
@@ -26,11 +27,15 @@ function makeProgressCallback(id: number) {
   };
 }
 
-async function loadPipeline(
-  pipelineName: string,
-  modelName: string,
-  id: number,
-): Promise<unknown> {
+/**
+ * Loads a translation pipeline for the given model, reporting download
+ * progress against `id` and falling back from WebGPU to WASM to defaults.
+ *
+ * @param pipelineName - Pipeline task name (always `"translation"`).
+ * @param modelName - Full Hugging Face model id (e.g. `"Xenova/opus-mt-es-en"`).
+ * @param id - Request id used to tag progress callbacks.
+ */
+async function loadPipeline(pipelineName: string, modelName: string, id: number): Promise<unknown> {
   const progress_callback = makeProgressCallback(id);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -71,9 +76,9 @@ self.onmessage = async (event: MessageEvent) => {
       const keys = await cache.keys();
       const models = new Set<string>();
       for (const req of keys) {
-        const match = req.url.match(/Xenova\/opus-mt-([a-z]{2})-([a-z]{2,3})/);
-        if (match) {
-          models.add(normalizeCachedModel(`${match[1]}-${match[2]}`));
+        const pair = parseCachedModel(req.url);
+        if (pair) {
+          models.add(pair);
         }
       }
       self.postMessage({
@@ -103,9 +108,9 @@ self.onmessage = async (event: MessageEvent) => {
       const updatedKeys = await cache.keys();
       const models = new Set<string>();
       for (const req of updatedKeys) {
-        const match = req.url.match(/Xenova\/opus-mt-([a-z]{2})-([a-z]{2,3})/);
-        if (match) {
-          models.add(normalizeCachedModel(`${match[1]}-${match[2]}`));
+        const pair = parseCachedModel(req.url);
+        if (pair) {
+          models.add(pair);
         }
       }
       self.postMessage({
@@ -131,11 +136,7 @@ self.onmessage = async (event: MessageEvent) => {
     try {
       if (!pipelineCache.has(cacheKey)) {
         self.postMessage({ type: "status", status: "loading", id });
-        const translator = await loadPipeline(
-          MODEL_PIPELINE,
-          modelName,
-          id,
-        );
+        const translator = await loadPipeline(MODEL_PIPELINE, modelName, id);
         pipelineCache.set(cacheKey, translator);
       }
       self.postMessage({ type: "status", status: "ready", id });
@@ -159,11 +160,7 @@ self.onmessage = async (event: MessageEvent) => {
       if (!translator) {
         self.postMessage({ type: "status", status: "loading", id });
         const modelName = getModelName(from, to);
-        translator = await loadPipeline(
-          MODEL_PIPELINE,
-          modelName,
-          id,
-        );
+        translator = await loadPipeline(MODEL_PIPELINE, modelName, id);
         pipelineCache.set(cacheKey, translator);
       }
 
@@ -177,7 +174,7 @@ self.onmessage = async (event: MessageEvent) => {
       const result = await translatorFn(text, { max_length: 512 });
 
       const translatedText =
-        typeof result === "object" && "translation_text" in result
+        typeof result === "object" && result !== null && "translation_text" in result
           ? (result as { translation_text: string }).translation_text
           : Array.isArray(result)
             ? (result as Array<{ translation_text: string }>)

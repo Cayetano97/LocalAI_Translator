@@ -8,7 +8,11 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@huggingface/transformers": "4.2.0",
@@ -19,12 +23,15 @@
     "@eslint/js": "10.0.1",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "26.1.2",
+    "@vitest/coverage-v8": "^5.0.0",
     "eslint": "10.8.0",
     "globals": "17.9.0",
     "postcss": "8.5.25",
+    "prettier": "^3.9.6",
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.65.0",
-    "vite": "8.2.0"
+    "vite": "8.2.0",
+    "vitest": "^5.0.0"
   }
 }
