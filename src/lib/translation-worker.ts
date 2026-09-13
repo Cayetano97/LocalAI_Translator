@@ -1,6 +1,7 @@
 import { pipeline, env } from "@huggingface/transformers";
 import { getModelName } from "./languages";
 import { parseCachedModel } from "./cacheKey";
+import { translateChunkedText } from "./chunking";
 
 env.allowLocalModels = false;
 
@@ -25,6 +26,22 @@ function makeProgressCallback(id: number) {
       });
     }
   };
+}
+
+/**
+ * Extracts the translated string from a pipeline result, which is either a
+ * single `{ translation_text }` object or an array of them.
+ */
+function extractTranslationText(result: unknown): string {
+  if (typeof result === "object" && result !== null && "translation_text" in result) {
+    return (result as { translation_text: string }).translation_text;
+  }
+  if (Array.isArray(result)) {
+    return (result as Array<{ translation_text: string }>)
+      .map((r) => r.translation_text)
+      .join(" ");
+  }
+  return "";
 }
 
 /**
@@ -166,21 +183,33 @@ self.onmessage = async (event: MessageEvent) => {
 
       self.postMessage({ type: "status", status: "translating", id });
 
-      const translatorFn = translator as (
-        input: string,
-        options?: Record<string, unknown>,
-      ) => Promise<unknown>;
+      const translatorFn = translator as (input: string) => Promise<unknown>;
 
-      const result = await translatorFn(text, { max_length: 512 });
-
-      const translatedText =
-        typeof result === "object" && result !== null && "translation_text" in result
-          ? (result as { translation_text: string }).translation_text
-          : Array.isArray(result)
-            ? (result as Array<{ translation_text: string }>)
-                .map((r) => r.translation_text)
-                .join(" ")
-            : "";
+      const { translation: translatedText } = await translateChunkedText(
+        text,
+        async (chunk) => extractTranslationText(await translatorFn(chunk)),
+        {
+          onStart: (info) => {
+            if (info.truncated && info.notice) {
+              self.postMessage({
+                type: "status",
+                status: "translating",
+                notice: info.notice,
+                id,
+              });
+            }
+          },
+          onProgress: (done, total) => {
+            self.postMessage({
+              type: "progress",
+              progress: Math.round((done / total) * 100),
+              chunk: done,
+              chunks: total,
+              id,
+            });
+          },
+        },
+      );
 
       self.postMessage({
         type: "result",
