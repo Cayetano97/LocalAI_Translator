@@ -22,6 +22,7 @@
     "status_downloading": "Downloading local model…",
     "status_translating": "Translating locally…",
     "error": "Translation error. Try another pair.",
+    "notice_chunk_limit": "Input exceeds the {{limit}}-chunk limit; only the first {{limit}} chunks will be translated.",
     "characters": "chars"
   },
   "languages": {

@@ -18,6 +18,7 @@ import {
   resolveValidPair,
   type LanguageInfo,
 } from "./lib/languages";
+import { CHUNK_LIMIT_NOTICE, MAX_CHUNKS } from "./lib/chunking";
 
 // ── Icons (SVG) ──
 
@@ -388,9 +389,16 @@ function renderStatus(): void {
   }
 
   if (notice && (status === "translating" || status === "ready")) {
+    // The worker posts the canonical English constant; localize it at render
+    // time. Locales without the key fall back to English (fallbackLng), so no
+    // locale breaks; unknown notice strings render verbatim.
+    const noticeText =
+      notice === CHUNK_LIMIT_NOTICE
+        ? i18n.t("translator.notice_chunk_limit", { limit: MAX_CHUNKS, defaultValue: notice })
+        : notice;
     main += `
       <div class="w-full animate-fade-in-fast">
-        <p class="text-[10px] sm:text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1.5 mt-1.5" aria-live="polite">${icons.warning} ${esc(notice)}</p>
+        <p class="text-[10px] sm:text-[11px] text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1.5 mt-1.5" aria-live="polite">${icons.warning} ${esc(noticeText)}</p>
       </div>`;
   }
 

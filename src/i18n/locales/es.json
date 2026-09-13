@@ -22,6 +22,7 @@
     "status_downloading": "Descargando modelo local…",
     "status_translating": "Traduciendo en local…",
     "error": "Error de traducción. Intenta otro par.",
+    "notice_chunk_limit": "La entrada supera el límite de {{limit}} fragmentos; solo se traducirán los primeros {{limit}}.",
     "characters": "carácteres"
   },
   "languages": {

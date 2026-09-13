@@ -48,11 +48,13 @@ Downloaded models live in the browser **Cache Storage** (`transformers-cache`) p
 in-memory pipelines. Expect roughly 100–500 MB per language pair. Use the Settings
 dialog to delete a pair and reclaim space.
 
-### Known limitation: very long input
+### Long input: sentence-aware chunking
 
-Input beyond the model's `max_length` (512 tokens) is currently truncated by the
-inference call. Sentence-aware chunking with per-chunk progress and a visible
-over-limit notice is planned (pure helpers already live in `src/lib/chunking.ts`).
+Long input is split on sentence boundaries into ~400-character chunks and
+translated sequentially, in order, with per-chunk progress. The first 20
+chunks (`MAX_CHUNKS` in `src/lib/chunking.ts`) are translated; anything
+beyond that shows a visible notice (`translator.notice_chunk_limit`) instead
+of being silently cut by the model's context window.
 
 ## Scripts
 
