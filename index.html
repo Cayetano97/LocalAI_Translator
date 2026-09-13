@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#131720" />
     <title>AI Translator Local</title>
     <meta name="description" content="100% local and private AI-powered translator." />
     <meta name="author" content="AI Translator Local" />
@@ -14,10 +15,57 @@
     />
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/png" href="/favicon.png" />
+    <!-- B2: warm up the model-weight CDN origins early; weights download from
+      the Hugging Face hub (API + LFS CDN) on first use. -->
+    <link rel="preconnect" href="https://huggingface.co" crossorigin />
+    <link rel="preconnect" href="https://cdn-lfs.huggingface.co" crossorigin />
+    <style>
+      /* B2: minimal loading shell — inline so first paint does not wait for
+         the JS bundle, i18n resources, or the ML worker. Replaced by the app
+         when main.ts mounts. Static English by design (pre-i18n). */
+      .boot-shell {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        background-color: #131720;
+        color: #e8ebf2;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      .boot-spinner {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 3px solid rgba(255, 255, 255, 0.15);
+        border-top-color: #7c9cf5;
+        animation: boot-spin 0.9s linear infinite;
+      }
+      @keyframes boot-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .boot-shell p {
+        margin: 0;
+        font-size: 14px;
+        letter-spacing: 0.02em;
+      }
+    </style>
   </head>
 
-  <body>
-    <div id="app"></div>
+  <body style="background-color: #131720; margin: 0">
+    <div id="app">
+      <div class="boot-shell" role="status" aria-live="polite">
+        <div class="boot-spinner" aria-hidden="true"></div>
+        <p>Loading local translator…</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
