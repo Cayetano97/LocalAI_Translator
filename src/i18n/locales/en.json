@@ -7,6 +7,7 @@
     "title": "Model Management",
     "description": "Manage downloaded models in your browser for offline use.",
     "installed": "Installed",
+    "download_available": "Available to download",
     "no_models": "No local models.",
     "download_new": "Download New",
     "download_button": "Download Package (Bilateral)",
@@ -39,5 +40,21 @@
     "ar": "Arabic",
     "pl": "Polish",
     "hi": "Hindi"
+  },
+  "a11y": {
+    "ui_language": "UI language",
+    "settings": "Settings",
+    "source_language": "Source language",
+    "target_language": "Target language",
+    "swap_languages": "Swap languages",
+    "source_text": "Source text",
+    "translation_output": "Translation output",
+    "clear_text": "Clear text",
+    "copy_translation": "Copy translation",
+    "close_settings": "Close settings",
+    "download_source": "Source language for download",
+    "download_target": "Target language for download",
+    "skip_to_content": "Skip to translator",
+    "translation_ready": "Translation ready"
   }
 }

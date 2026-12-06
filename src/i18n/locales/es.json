@@ -7,6 +7,7 @@
     "title": "Gestión de Modelos",
     "description": "Administra los modelos descargados en tu navegador para uso offline.",
     "installed": "Instalados",
+    "download_available": "Disponibles para descargar",
     "no_models": "No hay modelos locales.",
     "download_new": "Descargar Nuevo",
     "download_button": "Descargar Paquete (Bilateral)",
@@ -23,7 +24,7 @@
     "status_translating": "Traduciendo en local…",
     "error": "Error de traducción. Intenta otro par.",
     "notice_chunk_limit": "La entrada supera el límite de {{limit}} fragmentos; solo se traducirán los primeros {{limit}}.",
-    "characters": "carácteres"
+    "characters": "caracteres"
   },
   "languages": {
     "en": "Inglés",
@@ -39,5 +40,21 @@
     "ar": "Árabe",
     "pl": "Polaco",
     "hi": "Hindi"
+  },
+  "a11y": {
+    "ui_language": "Idioma de la interfaz",
+    "settings": "Ajustes",
+    "source_language": "Idioma de origen",
+    "target_language": "Idioma de destino",
+    "swap_languages": "Intercambiar idiomas",
+    "source_text": "Texto de origen",
+    "translation_output": "Traducción",
+    "clear_text": "Borrar texto",
+    "copy_translation": "Copiar traducción",
+    "close_settings": "Cerrar ajustes",
+    "download_source": "Idioma de origen para descargar",
+    "download_target": "Idioma de destino para descargar",
+    "skip_to_content": "Saltar al traductor",
+    "translation_ready": "Traducción lista"
   }
 }
