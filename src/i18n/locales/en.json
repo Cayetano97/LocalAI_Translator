@@ -26,21 +26,6 @@
     "notice_chunk_limit": "Input exceeds the {{limit}}-chunk limit; only the first {{limit}} chunks will be translated.",
     "characters": "chars"
   },
-  "languages": {
-    "en": "English",
-    "es": "Spanish",
-    "fr": "French",
-    "de": "German",
-    "it": "Italian",
-    "nl": "Dutch",
-    "ru": "Russian",
-    "zh": "Chinese",
-    "ja": "Japanese",
-    "ko": "Korean",
-    "ar": "Arabic",
-    "pl": "Polish",
-    "hi": "Hindi"
-  },
   "a11y": {
     "ui_language": "UI language",
     "settings": "Settings",

@@ -59,6 +59,7 @@ export async function initI18n(): Promise<void> {
 
   await i18n.use(LanguageDetector).init({
     resources,
+    supportedLngs: Object.keys(localeResources),
     fallbackLng: "en",
     interpolation: { escapeValue: false },
     detection: {

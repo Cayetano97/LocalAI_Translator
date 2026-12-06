@@ -1,0 +1,3 @@
+# Normalize text files to LF in the repository and the working tree.
+# Prettier emits LF; this keeps `git status` clean on Windows (core.autocrlf).
+* text=auto eol=lf

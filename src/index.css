@@ -35,15 +35,6 @@
   --radius-lg: 0.75rem;
   --radius-xl: calc(var(--radius-lg) + 4px);
 
-  --color-sidebar-background: hsl(222 25% 8%);
-  --color-sidebar-foreground: hsl(222 10% 96%);
-  --color-sidebar-primary: hsl(222 85% 65%);
-  --color-sidebar-primary-foreground: hsl(0 0% 100%);
-  --color-sidebar-accent: hsl(222 20% 15%);
-  --color-sidebar-accent-foreground: hsl(222 10% 96%);
-  --color-sidebar-border: hsl(222 20% 15%);
-  --color-sidebar-ring: hsl(222 85% 65%);
-
   --font-sans:
     system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 }
@@ -191,21 +182,6 @@ select {
 }
 .animate-pulse {
   animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-/* Fade in */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.animate-fade-in {
-  animation: fadeIn 0.7s ease-out forwards;
 }
 
 /* Slide in from bottom */

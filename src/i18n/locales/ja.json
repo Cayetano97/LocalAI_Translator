@@ -7,6 +7,7 @@
     "title": "モデル管理",
     "description": "オフラインで使用するためにブラウザにダウンロードされたモデルを管理します。",
     "installed": "インストール済み",
+    "download_available": "ダウンロード可能",
     "no_models": "ローカルモデルはありません。",
     "download_new": "新しくダウンロード",
     "download_button": "パッケージをダウンロード (双方向)",
@@ -22,21 +23,23 @@
     "status_downloading": "ローカルモデルをダウンロード中...",
     "status_translating": "ローカルで翻訳中...",
     "error": "翻訳エラー。別のペアを試してください。",
+    "notice_chunk_limit": "入力が {{limit}} チャンクの上限を超えています。最初の {{limit}} チャンクのみ翻訳されます。",
     "characters": "文字"
   },
-  "languages": {
-    "en": "英語",
-    "es": "スペイン語",
-    "fr": "フランス語",
-    "de": "ドイツ語",
-    "it": "イタリア語",
-    "nl": "オランダ語",
-    "ru": "ロシア語",
-    "zh": "中国語",
-    "ja": "日本語",
-    "ko": "韓国語",
-    "ar": "アラビア語",
-    "pl": "ポーランド語",
-    "hi": "ヒンディー語"
+  "a11y": {
+    "ui_language": "UI 言語",
+    "settings": "設定",
+    "source_language": "翻訳元の言語",
+    "target_language": "翻訳先の言語",
+    "swap_languages": "言語を入れ替える",
+    "source_text": "翻訳元テキスト",
+    "translation_output": "翻訳結果",
+    "clear_text": "テキストを消去",
+    "copy_translation": "翻訳をコピー",
+    "close_settings": "設定を閉じる",
+    "download_source": "ダウンロードする翻訳元の言語",
+    "download_target": "ダウンロードする翻訳先の言語",
+    "skip_to_content": "翻訳ツールへスキップ",
+    "translation_ready": "翻訳の準備ができました"
   }
 }

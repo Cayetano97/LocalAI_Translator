@@ -9,10 +9,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/vitejs/vite"><img src="https://img.shields.io/badge/Vite-8.2.0-%23646CFF?logo=vite&logoColor=white" alt="Vite Version" /></a>
+  <a href="https://github.com/vitejs/vite"><img src="https://img.shields.io/badge/Vite-8.4.1-%23646CFF?logo=vite&logoColor=white" alt="Vite Version" /></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-6.0.3-blue?logo=typescript&logoColor=white" alt="TypeScript Version" /></a>
-  <a href="https://github.com/huggingface/transformers.js"><img src="https://img.shields.io/badge/Transformers.js-4.2.0-blue?logo=huggingface&logoColor=white" alt="Transformers.js Version" /></a>
-  <a href="https://tailwindcss.com"><img src="https://img.shields.io/badge/Tailwind-4.3-%2338BDF8?logo=tailwindcss&logoColor=white" alt="Tailwind CSS Version" /></a>
+  <a href="https://github.com/huggingface/transformers.js"><img src="https://img.shields.io/badge/Transformers.js-4.3.2-blue?logo=huggingface&logoColor=white" alt="Transformers.js Version" /></a>
+  <a href="https://tailwindcss.com"><img src="https://img.shields.io/badge/Tailwind-4.3.5-%2338BDF8?logo=tailwindcss&logoColor=white" alt="Tailwind CSS Version" /></a>
 </p>
 
 > **Under active development.** Work in progress — expect breaking changes between commits.
@@ -65,7 +65,7 @@ of being silently cut by the model's context window.
 | `npm run preview`      | Serve the production build locally        |
 | `npm run lint`         | ESLint over the repo                      |
 | `npm run typecheck`    | `tsc --noEmit` for app, config, and tests |
-| `npm run test`         | Vitest suite (`tests/`) with coverage     |
+| `npm run test`         | Vitest suite (`tests/`)                   |
 | `npm run format`       | Rewrite files with Prettier               |
 | `npm run format:check` | Fail if any file needs Prettier           |
 
@@ -118,12 +118,14 @@ src/
     ├── normalize.ts           # Input normalization (pure, tested)
     ├── cacheKey.ts            # Cache-URL → language pair parsing (pure, tested)
     ├── chunking.ts            # Sentence-aware chunk helpers (pure, tested)
-    └── downloadProgress.ts    # Dual-download progress helpers (pure, tested)
+    ├── downloadProgress.ts    # Dual-download progress helpers (pure, tested)
+    └── pipelineCache.ts       # Bounded LRU cache for loaded pipelines (pure, tested)
 
 tests/
 ├── languages.test.ts        # 13-language matrix, alias, fallback
 ├── normalize.test.ts        # NFC, control-char stripping, whitespace
 ├── cacheKey.test.ts         # Cache regex parse/reject, alias
+├── pipelineCache.test.ts    # LRU recency, eviction, re-set
 └── worker-logic.test.ts     # Sentence split, cap notice, dual percent, stale ids
 ```
 

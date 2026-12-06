@@ -7,6 +7,7 @@
     "title": "Gestione Modelli",
     "description": "Gestisci i modelli scaricati nel tuo browser per l'uso offline.",
     "installed": "Installati",
+    "download_available": "Disponibile per il download",
     "no_models": "Nessun modello locale.",
     "download_new": "Scarica nuovo",
     "download_button": "Scarica pacchetto (bilaterale)",
@@ -22,21 +23,23 @@
     "status_downloading": "Download del modello locale...",
     "status_translating": "Traduzione locale...",
     "error": "Errore di traduzione. Prova un'altra coppia.",
+    "notice_chunk_limit": "L'input supera il limite di {{limit}} segmenti; verranno tradotti solo i primi {{limit}} segmenti.",
     "characters": "caratteri"
   },
-  "languages": {
-    "en": "Inglese",
-    "es": "Spagnolo",
-    "fr": "Francese",
-    "de": "Tedesco",
-    "it": "Italiano",
-    "nl": "Olandese",
-    "ru": "Russo",
-    "zh": "Cinese",
-    "ja": "Giapponese",
-    "ko": "Coreano",
-    "ar": "Arabo",
-    "pl": "Polacco",
-    "hi": "Hindi"
+  "a11y": {
+    "ui_language": "Lingua dell'interfaccia",
+    "settings": "Impostazioni",
+    "source_language": "Lingua di origine",
+    "target_language": "Lingua di destinazione",
+    "swap_languages": "Scambia le lingue",
+    "source_text": "Testo di origine",
+    "translation_output": "Traduzione",
+    "clear_text": "Cancella testo",
+    "copy_translation": "Copia traduzione",
+    "close_settings": "Chiudi impostazioni",
+    "download_source": "Lingua di origine per il download",
+    "download_target": "Lingua di destinazione per il download",
+    "skip_to_content": "Vai al traduttore",
+    "translation_ready": "Traduzione pronta"
   }
 }

@@ -26,21 +26,6 @@
     "notice_chunk_limit": "La entrada supera el límite de {{limit}} fragmentos; solo se traducirán los primeros {{limit}}.",
     "characters": "caracteres"
   },
-  "languages": {
-    "en": "Inglés",
-    "es": "Español",
-    "fr": "Francés",
-    "de": "Alemán",
-    "it": "Italiano",
-    "nl": "Neerlandés",
-    "ru": "Ruso",
-    "zh": "Chino",
-    "ja": "Japonés",
-    "ko": "Coreano",
-    "ar": "Árabe",
-    "pl": "Polaco",
-    "hi": "Hindi"
-  },
   "a11y": {
     "ui_language": "Idioma de la interfaz",
     "settings": "Ajustes",

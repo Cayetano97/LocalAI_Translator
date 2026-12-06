@@ -7,6 +7,7 @@
     "title": "模型管理",
     "description": "管理浏览器中下载的模型，以便离线使用。",
     "installed": "已安装",
+    "download_available": "可下载",
     "no_models": "没有本地模型。",
     "download_new": "下载新模型",
     "download_button": "下载数据包 (双向)",
@@ -22,21 +23,23 @@
     "status_downloading": "正在下载本地模型...",
     "status_translating": "正在本地翻译...",
     "error": "翻译错误。请尝试其他语言对。",
+    "notice_chunk_limit": "输入超过 {{limit}} 个分块的限制；仅会翻译前 {{limit}} 个分块。",
     "characters": "字符"
   },
-  "languages": {
-    "en": "英语",
-    "es": "西班牙语",
-    "fr": "法语",
-    "de": "德语",
-    "it": "意大利语",
-    "nl": "荷兰语",
-    "ru": "俄语",
-    "zh": "中文",
-    "ja": "日语",
-    "ko": "韩语",
-    "ar": "阿拉伯语",
-    "pl": "波兰语",
-    "hi": "印地语"
+  "a11y": {
+    "ui_language": "界面语言",
+    "settings": "设置",
+    "source_language": "源语言",
+    "target_language": "目标语言",
+    "swap_languages": "交换语言",
+    "source_text": "源文本",
+    "translation_output": "翻译结果",
+    "clear_text": "清除文本",
+    "copy_translation": "复制翻译",
+    "close_settings": "关闭设置",
+    "download_source": "下载的源语言",
+    "download_target": "下载的目标语言",
+    "skip_to_content": "跳到翻译器",
+    "translation_ready": "翻译已就绪"
   }
 }

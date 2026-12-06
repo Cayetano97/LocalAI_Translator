@@ -180,6 +180,9 @@ let debounceTimer: ReturnType<typeof setTimeout> | null = null;
  */
 export function requestTranslation(text: string, from: string, to: string): void {
   if (debounceTimer) clearTimeout(debounceTimer);
+  // Invalidate any in-flight request: its result must not overwrite the newer
+  // text, nor repopulate the output after the input was cleared.
+  activeTranslationId = null;
   if (!text.trim() || !worker) {
     update({ translation: "", status: "idle", notice: null });
     return;

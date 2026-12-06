@@ -113,8 +113,10 @@ self.onmessage = async (event: MessageEvent) => {
       const cache = await caches.open("transformers-cache");
       const keys = await cache.keys();
 
+      // Compare normalized pairs so 3-letter aliases (e.g. en-jap) delete
+      // the same files the model list reports as installed.
       for (const req of keys) {
-        if (req.url.includes(`Xenova/opus-mt-${model}`)) {
+        if (parseCachedModel(req.url) === model) {
           await cache.delete(req);
         }
       }

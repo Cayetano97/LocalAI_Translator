@@ -28,7 +28,6 @@ const icons = {
   copy: `<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
   check: `<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
   x: `<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
-  xSmall: `<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
   loader: `<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`,
   trash: `<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
   warning: `<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`,
@@ -148,7 +147,7 @@ function buildUI(): void {
             <!-- Input -->
             <div class="relative group/input p-2">
               <textarea id="input-textarea" class="min-h-[150px] sm:min-h-[220px] md:min-h-[300px] lg:min-h-[450px] border-none focus-visible:ring-0 text-base sm:text-lg md:text-xl lg:text-2xl resize-none p-4 sm:p-5 md:p-7 lg:p-10 pr-12 sm:pr-14 md:pr-16 lg:pr-20 pb-9 sm:pb-10 md:pb-10 bg-transparent leading-relaxed transition-colors placeholder:text-muted-foreground/80 font-medium w-full outline-none" placeholder="" dir="auto" aria-describedby="char-count-in-group" aria-label="Source text"></textarea>
-              <button id="clear-btn" class="absolute top-3 sm:top-4 md:top-6 right-3 sm:right-4 md:right-6 h-8 w-8 sm:h-9 sm:w-9 rounded-xl hover:bg-white/10 text-muted-foreground hover:text-primary transition active:scale-95 items-center justify-center hidden" aria-label="Clear text">${icons.xSmall}</button>
+              <button id="clear-btn" class="absolute top-3 sm:top-4 md:top-6 right-3 sm:right-4 md:right-6 h-8 w-8 sm:h-9 sm:w-9 rounded-xl hover:bg-white/10 text-muted-foreground hover:text-primary transition active:scale-95 items-center justify-center hidden" aria-label="Clear text">${icons.x}</button>
               <div id="char-count-in-group" class="pointer-events-none absolute bottom-3 sm:bottom-4 md:bottom-6 right-3 sm:right-4 md:right-6 text-[9px] sm:text-[10px] font-bold tracking-widest text-muted-foreground uppercase"><span id="char-count-in">0</span> <span id="char-label-in"></span></div>
             </div>
             <!-- Output -->
@@ -462,7 +461,7 @@ function updateText(): void {
   copyIcon.innerHTML = icons.copy;
   copyLabel.textContent = i18n.t("translator.copy");
 
-  clearBtn.innerHTML = icons.xSmall;
+  clearBtn.innerHTML = icons.x;
 
   document.getElementById("settings-title")!.textContent = i18n.t("models.title");
   document.getElementById("settings-desc")!.textContent = i18n.t("models.description");

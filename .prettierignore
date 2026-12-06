@@ -1,3 +1,4 @@
 dist
 coverage
 stats.html
+package-lock.json
